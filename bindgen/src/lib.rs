@@ -42,6 +42,10 @@ struct Cli {
     #[clap(long = "crate")]
     crate_name: Option<String>,
 
+    /// Do not invoke `cargo metadata` (for hermetic build sandboxes without cargo on PATH).
+    #[clap(long)]
+    no_cargo_metadata: bool,
+
     /// Path to the UDL file or compiled Rust library.
     source: Utf8PathBuf,
 }
@@ -141,6 +145,7 @@ pub fn main() -> anyhow::Result<()> {
         config,
         library_mode: _,
         crate_name,
+        no_cargo_metadata,
         source,
     } = Cli::parse();
 
@@ -148,7 +153,9 @@ pub fn main() -> anyhow::Result<()> {
     if let Some(config_path) = &config {
         bindgen_paths.add_config_override_layer(config_path.clone());
     }
-    bindgen_paths.add_cargo_metadata_layer(false)?;
+    if !no_cargo_metadata {
+        bindgen_paths.add_cargo_metadata_layer(false)?;
+    }
 
     let loader = BindgenLoader::new(bindgen_paths);
     let binding_gen = BindingGeneratorGo;
