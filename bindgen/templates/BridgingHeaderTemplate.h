@@ -31,6 +31,10 @@ typedef struct RustBuffer {
 	uintptr_t data;
 } RustBuffer;
 
+static inline void *uniffi_rustbuffer_data(RustBuffer buf) {
+	return buf.capacity == 0 ? (void *)0 : (void *)buf.data;
+}
+
 typedef struct ForeignBytes {
 	int32_t len;
 	const uint8_t *data;

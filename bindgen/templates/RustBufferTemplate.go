@@ -62,17 +62,14 @@ func (cb GoRustBuffer) Len() uint64 {
 }
 
 func (cb GoRustBuffer) Data() unsafe.Pointer {
-	if cb.inner.capacity == 0 {
-		return nil
-	}
-	return unsafe.Pointer(uintptr(cb.inner.data))
+	return C.uniffi_rustbuffer_data(cb.inner)
 }
 
 func (cb GoRustBuffer) AsReader() *bytes.Reader {
 	if cb.inner.capacity == 0 {
 		return bytes.NewReader(nil)
 	}
-	b := unsafe.Slice((*byte)(unsafe.Pointer(uintptr(cb.inner.data))), C.uint64_t(cb.inner.len))
+	b := unsafe.Slice((*byte)(C.uniffi_rustbuffer_data(cb.inner)), C.uint64_t(cb.inner.len))
 	return bytes.NewReader(b)
 }
 
@@ -87,7 +84,7 @@ func (cb GoRustBuffer) ToGoBytes() []byte {
 	if cb.inner.capacity == 0 {
 		return make([]byte, 0)
 	}
-	return C.GoBytes(unsafe.Pointer(uintptr(cb.inner.data)), C.int(cb.inner.len))
+	return C.GoBytes(C.uniffi_rustbuffer_data(cb.inner), C.int(cb.inner.len))
 }
 
 func stringToRustBuffer(str string) C.RustBuffer {
