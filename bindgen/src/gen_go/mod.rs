@@ -25,6 +25,7 @@ mod miscellany;
 mod object;
 mod primitives;
 mod record;
+mod type_templates;
 
 pub trait CodeType: std::fmt::Debug {
     /// The language specific label used to reference this type. This will be used in
@@ -352,10 +353,10 @@ impl GoCodeOracle {
 
     // Map `Type` instances to a `Box<dyn CodeType>` for that type.
     //
-    // There is a companion match in `templates/Types.go` which performs a similar function for the
+    // There is a companion match in `type_templates.rs` which performs a similar function for the
     // template code.
     //
-    //   - When adding additional types here, make sure to also add a match arm to the `Types.go` template.
+    //   - When adding additional types here, make sure to also add a match arm to `type_templates.rs`.
     //   - To keep things managable, let's try to limit ourselves to these 2 mega-matches
     fn create_code_type<'a>(
         &self,
@@ -582,10 +583,8 @@ impl GoCodeOracle {
 
 /// Renders Go helper code for all types
 ///
-/// This template is a bit different than others in that it stores internal state from the render
-/// process.  Make sure to only call `render()` once.
-#[derive(Template)]
-#[template(syntax = "go", escape = "none", path = "Types.go")]
+/// This renderer stores internal state (imports and include-once tracking) from the render
+/// process. Make sure to only call `render()` once.
 pub struct TypeRenderer<'a> {
     config: &'a Config,
 

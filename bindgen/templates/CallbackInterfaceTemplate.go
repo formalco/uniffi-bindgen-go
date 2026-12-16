@@ -1,6 +1,7 @@
+{%- import "macros.go" as go %}
 {%- let cbi = ci.get_callback_interface_definition(name).expect("missing cbi") %}
 {%- let type_name = cbi|type_name(ci) %}
-{%- let foreign_callback = format!("foreignCallback{}", canonical_type_name) %}
+{%- let foreign_callback = format!("foreignCallback{}", self.canonical_type_name) %}
 
 {%- call go::docstring(cbi, 0) %}
 type {{ type_name }} interface {
